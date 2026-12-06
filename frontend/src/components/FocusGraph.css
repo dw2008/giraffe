@@ -1,6 +1,6 @@
 .focus-graph-wrap {
   flex: 1;
-  min-height: 120px;
+  min-height: 80px;
   position: relative;
 }
 
@@ -49,4 +49,40 @@
 
 .focus-graph .smoothed-line {
   stroke-width: 4;
+}
+
+.focus-graph .band-line {
+  stroke-width: 3;
+}
+
+.band-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+
+.band-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.05rem;
+  color: var(--band-color);
+}
+
+.band-swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--band-color);
+  box-shadow: 0 0 8px var(--band-color);
+}
+
+.band-name {
+  font-weight: 700;
+}
+
+.band-value {
+  min-width: 2.6em;
+  color: rgba(255, 255, 255, 0.85);
+  font-variant-numeric: tabular-nums;
 }

@@ -1,5 +1,5 @@
 .app {
-  --orb-size: min(26vh, 60vw);
+  --orb-size: min(22vh, 55vw);
   height: 100vh;
   overflow: hidden;
   box-sizing: border-box;
@@ -74,4 +74,12 @@
 .state-waiting .graph-panel {
   opacity: 0.55;
   transition: opacity 1s ease;
+}
+
+.graph-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
 }

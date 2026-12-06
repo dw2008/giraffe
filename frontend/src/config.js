@@ -51,6 +51,17 @@ export const GRAPH_WINDOW_SECONDS = 60
 export const GRAPH_UPDATE_SECONDS = 1 // bridge and mock both send one score per second
 export const GRAPH_Y_MAX = 12 // scores above this are clipped at the top
 
+// ---- Brainwave graph -----------------------------------------------------------
+// Each band's share of alpha + beta + theta power (FFT power summed per band,
+// computed by focus.band_shares() in the bridge), shown in percent.
+// In muse.csv beta is ~80% and alpha and theta ~10% each.
+export const BANDS = [
+  { key: 'alpha', symbol: 'α', label: 'Alpha', hz: '8–13 Hz', color: '#ff4d5e' }, // red
+  { key: 'beta', symbol: 'β', label: 'Beta', hz: '13–30 Hz', color: '#3ee07a' }, // green
+  { key: 'theta', symbol: 'θ', label: 'Theta', hz: '4–8 Hz', color: '#4d9dff' }, // blue
+]
+export const BAND_GRAPH_Y_MAX = 100 // percent
+
 // ---- Mock data ---------------------------------------------------------------
 export const MOCK_INTERVAL_MS = 1000
 export const MOCK_SMOOTHING_POINTS = 5 // same 5-point moving average as live_focus.py
@@ -62,5 +73,8 @@ export const MOCK_RAW_NOISE = 2.2 // std dev of per-second noise around the leve
 export const MOCK_DRIFT_NOISE = 4.5 // noisier raw scores in drifting mode
 export const MOCK_DRIFT_RANGE = [1.5, 10] // drifting mode swings between the low and high end of this
 export const MOCK_DRIFT_FLIP_SECONDS = [5, 7] // how often drifting mode switches between high and low
+// Mock band shares follow the fake raw score, like muse.csv: beta ≈ raw / (1 + raw).
+export const MOCK_BETA_SHARE_RANGE = [0.3, 0.92]
+export const MOCK_ALPHA_OF_REST = 0.53 // alpha / (alpha + theta), median in muse.csv
 export const MOCK_RAW_MIN = 0.3
 export const MOCK_RAW_MAX = 16

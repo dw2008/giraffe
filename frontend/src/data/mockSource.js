@@ -1,6 +1,8 @@
 // Fake focus stream for working without a headset. Emits messages in exactly the
-// bridge's shape: {t, raw, smoothed, signal}.
+// bridge's shape: {t, raw, smoothed, signal, bands}.
 import {
+  MOCK_ALPHA_OF_REST,
+  MOCK_BETA_SHARE_RANGE,
   MOCK_DRIFT_NOISE,
   MOCK_DRIFT_FLIP_SECONDS,
   MOCK_DRIFT_RANGE,
@@ -30,6 +32,19 @@ function randomBetween(low, high) {
 
 function clamp(value, low, high) {
   return Math.min(high, Math.max(low, value))
+}
+
+// Fake band shares that follow the fake raw score, like muse.csv does
+// (beta ≈ raw / (1 + raw); alpha and theta split the rest). Same as bridge.py --mock.
+function mockBands(raw) {
+  const beta = clamp(raw / (1 + raw) + gaussian() * 0.03, ...MOCK_BETA_SHARE_RANGE)
+  const alphaOfRest = clamp(MOCK_ALPHA_OF_REST + gaussian() * 0.12, 0.2, 0.8)
+  const round = (x) => Number(x.toFixed(3))
+  return {
+    alpha: round((1 - beta) * alphaOfRest),
+    beta: round(beta),
+    theta: round((1 - beta) * (1 - alphaOfRest)),
+  }
 }
 
 export function createMockSource({ onMessage }) {
@@ -75,7 +90,7 @@ export function createMockSource({ onMessage }) {
 
     if (mode === 'lost') {
       recentRaw = [] // smoothing restarts after a gap, like live_focus.py
-      onMessage({ t, raw: null, smoothed: null, signal: 'lost' })
+      onMessage({ t, raw: null, smoothed: null, signal: 'lost', bands: null })
       return
     }
 
@@ -95,6 +110,7 @@ export function createMockSource({ onMessage }) {
       raw: Number(raw.toFixed(3)),
       smoothed: Number(smoothed.toFixed(3)),
       signal: 'ok',
+      bands: mockBands(raw),
     })
   }
 

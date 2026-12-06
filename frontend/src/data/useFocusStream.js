@@ -2,6 +2,7 @@
 // same handleMessage path, so components can't tell them apart.
 import { useEffect, useRef, useState } from 'react'
 import {
+  BANDS,
   BRIDGE_URL,
   GRAPH_WINDOW_SECONDS,
   STALE_AFTER_MS,
@@ -18,6 +19,18 @@ const MOCK_KEYS = { f: 'focused', u: 'unfocused', d: 'drifting', l: 'lost', ' ':
 
 const finiteOrNull = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null)
 
+// Band shares (0–1) for alpha, beta and theta, or null unless all three are usable.
+function normalizeBands(bands) {
+  if (!bands || typeof bands !== 'object') return null
+  const out = {}
+  for (const { key } of BANDS) {
+    const share = finiteOrNull(bands[key])
+    if (share === null) return null
+    out[key] = share
+  }
+  return out
+}
+
 // Never trust the wire: NaN can't arrive as JSON, but be defensive anyway.
 function normalize(message) {
   const t = finiteOrNull(message?.t)
@@ -29,6 +42,7 @@ function normalize(message) {
     t,
     raw: ok ? raw : null,
     smoothed: ok ? smoothed : null,
+    bands: ok ? normalizeBands(message.bands) : null,
     signal: ok ? 'ok' : 'lost',
     receivedAt: performance.now(),
   }

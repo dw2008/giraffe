@@ -95,6 +95,12 @@ npm run dev
 
 This connects to the bridge at `ws://localhost:8765` and reconnects on its own if the bridge restarts. Until scores arrive, the dashboard shows **Waiting for headset**. It shows **Signal lost** when the bridge reports a gap or sends nothing for 3 seconds.
 
+### Brainwave graph
+
+Below the focus graph, a second graph shows the last 60 seconds of **alpha (red)**, **beta (green)** and **theta (blue)**. Each line is that band's share of alpha + beta + theta power, in percent, so the three always add up to 100%. The bridge computes the shares for each 2-second window with `focus.band_shares()`: the FFT of the averaged AF7/AF8 signal, power as the squared magnitude of each frequency bin, summed over each band (theta 4–8 Hz, alpha 8–13 Hz, beta 13–30 Hz), then divided by the total. This is separate from the focus score, which still uses Welch's method in `focus_coefficient()`.
+
+In `muse.csv`, beta is about 80% and alpha and theta about 10% each. Beta covers a much wider frequency range (17 Hz against 4–5 Hz), and muscle activity adds to it, so a large beta share is expected. The legend shows each band's latest share.
+
 ### Focus states and tuning
 
 The orb shows one of three states, decided from the smoothed score:
@@ -137,7 +143,7 @@ To test the dashboard connection without a headset, send fake scores instead:
 .venv/bin/python bridge.py --mock
 ```
 
-Each message looks like `{"t": 12.0, "raw": 2.41, "smoothed": 2.18, "signal": "ok"}`, where `t` is seconds since the session started. When the EEG has a gap or stalls, `raw` and `smoothed` are `null` and `signal` is `"lost"`. In mock mode the signal drops out for 4 seconds every 90 seconds, so the dashboard's signal-lost look gets tested too.
+Each message looks like `{"t": 12.0, "raw": 2.41, "smoothed": 2.18, "signal": "ok", "bands": {"alpha": 0.10, "beta": 0.82, "theta": 0.08}}`, where `t` is seconds since the session started. `bands` is each band's share of alpha + beta + theta power for the same 2-second window: the FFT power (squared magnitude) summed over each band, divided by the total of the three. When the EEG has a gap or stalls, `raw`, `smoothed` and `bands` are `null` and `signal` is `"lost"`. In mock mode the signal drops out for 4 seconds every 90 seconds, so the dashboard's signal-lost look gets tested too.
 
 If you updated from an older checkout, reinstall the requirements first, because the bridge needs the `websockets` package.
 

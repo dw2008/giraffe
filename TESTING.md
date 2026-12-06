@@ -16,8 +16,9 @@ These passed on macOS (Python 3.11, Node 25), so there's no need to repeat them:
 | Dashboard ↔ bridge | Dashboard's WebSocket code run in Node against `bridge.py --mock` | Retries while the bridge is down, connects on start, reconnects within about 1 s after a restart |
 | Drifting state | 30-minute Node simulations of each mock mode through the real state logic | Steady focused/unfocused data reads as drifting about 1% of the time. Swinging data (`D`) reads as drifting about 70% of the time, and the orb still switches about 3 times a minute (see Test G) |
 | Tuning panel | Lint and production build only | Not yet tried in a browser |
+| Brainwave bands | `test.py` before and after the `focus.py`/`live_focus.py` change; live-path replay of `muse.csv`; mock bridge and dashboard mock statistics | `test.py` output identical. Bands match `band_shares()` exactly, add up to 100%, and are `null` on lost messages. Mock shares match `muse.csv` (beta ~84%, alpha and theta ~8%). The graph itself has only been linted and built |
 
-Not verified anywhere yet: real EEG, Windows, the dashboard's look in a real browser on the projector, the tuning panel in a browser, and both thresholds.
+Not verified anywhere yet: real EEG, Windows, the dashboard's look in a real browser on the projector, the tuning panel and brainwave graph in a browser, and both thresholds.
 
 ---
 
@@ -84,6 +85,7 @@ Set the browser window to the right half of the projector (or screen), as in the
 | B3 | Watch state changes | The orb's color and pulse speed blend smoothly, and it never flips back and forth within 3 s |
 | B4 | Stand at the back of the room | State label, score and graph line are readable on the projector |
 | B5 | Check the corner | There is **no** yellow MOCK badge |
+| B6 | Check the whole screen | Orb, focus graph and brainwave graph are all visible without scrolling |
 
 ## Test C: Signal loss and recovery
 
@@ -149,17 +151,28 @@ Run this after Test F, with tuned thresholds.
 | G4 | Watch the switches during G3 | The orb doesn't switch more often than every few seconds. With the 5 s window, some switching between drifting and focused/unfocused is expected; in simulation it was about 3 switches a minute | If it's distracting in the demo, report it: options are a longer window or making drifting hold longer before it ends |
 | G5 | Lift the headset off during drifting | "Signal lost" within about 3 s, same as Test C | |
 
-## Test H: Full demo rehearsal
+## Test H: Brainwave graph
+
+| Step | Do | Expect | If it fails |
+| --- | --- | --- | --- |
+| H1 | Look at the brainwave graph | Three lines: red alpha, green beta, blue theta. The legend shows a percentage for each, and the three add up to about 100% | No lines while the focus graph is drawing: check that the bridge is the new version (its messages need a `bands` field) |
+| H2 | Compare with `muse.csv` | Roughly beta 60–90%, alpha and theta 5–20% each. Very different numbers are worth noting in the results log, not necessarily a bug | |
+| H3 | **Eyes-closed check:** sit still with eyes open for 20 s, then close your eyes for 20 s, then open them | The red alpha share should rise with eyes closed. Alpha rising when the eyes close is the classic EEG sanity check. It is strongest at the back of the head, so on the forehead sensors (AF7/AF8) the rise may be modest | No change at all: note it, check headset fit, and repeat once. A small rise is fine |
+| H4 | Clench your jaw or frown for 5 s | Beta (green) jumps: muscle activity shows up as high-frequency power. Good to know before the demo, since frowning at Monkeytype will raise beta | |
+| H5 | Lift the headset off for 10 s | All three lines break (gap) at the same time as the focus graph, and the legend shows "—" | Lines dropping to 0% instead of breaking is a bug |
+| H6 | Watch for a minute | All three lines scroll in step with the focus graph | |
+
+## Test I: Full demo rehearsal
 
 Run the demo exactly as planned: projector, Monkeytype in the left half, dashboard in the right half, someone wearing the Muse. Close the tuning panel first (T).
 
 | Step | Do | Expect |
 | --- | --- | --- |
-| H1 | 3–5 minutes of Monkeytype, with a deliberate break in the middle (look away, chat) | The orb goes Focused while typing and Unfocused (or Drifting) during the break, within a few seconds |
-| H2 | Watch the bridge window the whole time | No errors, and the bridge stays up |
-| H3 | Afterwards | The laptop didn't sleep and the dashboard didn't freeze. Note anything the audience would notice |
-| H4 | Record the run with `--record` | Keep it as backup data for the fallback slides |
-| H5 | Check the screen | No tuning panel and no MOCK badge are visible |
+| I1 | 3–5 minutes of Monkeytype, with a deliberate break in the middle (look away, chat) | The orb goes Focused while typing and Unfocused (or Drifting) during the break, within a few seconds |
+| I2 | Watch the bridge window the whole time | No errors, and the bridge stays up |
+| I3 | Afterwards | The laptop didn't sleep and the dashboard didn't freeze. Note anything the audience would notice |
+| I4 | Record the run with `--record` | Keep it as backup data for the fallback slides |
+| I5 | Check the screen | No tuning panel and no MOCK badge are visible |
 
 ---
 

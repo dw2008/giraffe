@@ -69,8 +69,8 @@ You can't run the live pipeline without a headset. To check signal-processing ch
 
 ## Existing code
 
-- `focus.py`: the single source of truth for the signal processing, shared by the live and offline paths. Constants: `FRONTAL_CHANNELS = ("AF7", "AF8")`, `WINDOW_SECONDS = 2.0`, `STEP_SECONDS = 1.0`. `focus_coefficient()` averages the two channels, runs Welch's PSD, and returns `beta / (alpha + theta)` (theta 4–8 Hz, alpha 8–13 Hz, beta 13–30 Hz).
-- `live_focus.py`: finds the MuseLSL stream with pylsl (`main()`), checks the channels (`eeg_channels()`), filters chunk by chunk with persistent filter state (`FocusWindows`, 1–50 Hz Butterworth), produces one score per second, and plots raw and smoothed (5-point moving average) scores with matplotlib (`show_focus()`).
+- `focus.py`: the single source of truth for the signal processing, shared by the live and offline paths. Constants: `FRONTAL_CHANNELS = ("AF7", "AF8")`, `WINDOW_SECONDS = 2.0`, `STEP_SECONDS = 1.0`. `focus_coefficient()` averages the two channels, runs Welch's PSD, and returns `beta / (alpha + theta)` (theta 4–8 Hz, alpha 8–13 Hz, beta 13–30 Hz). `band_shares()` returns each band's normalized share of FFT power for the brainwave graph (`BANDS` holds the band edges).
+- `live_focus.py`: finds the MuseLSL stream with pylsl (`main()`), checks the channels (`eeg_channels()`), filters chunk by chunk with persistent filter state (`FocusWindows`, 1–50 Hz Butterworth; its optional `measure` argument lets the bridge compute more than the focus coefficient per window), produces one score per second, and plots raw and smoothed (5-point moving average) scores with matplotlib (`show_focus()`).
   - **Gaps:** a sample gap over 0.25 s or invalid samples resets the filter and yields `NaN`, which marks a gap. No data for 3 s shows "Waiting for EEG samples." Every consumer of the scores must treat `NaN` as "signal lost," never as a low score.
 - `recording.py`: `record_session()` writes `eeg.csv` and `focus.csv` (columns `Timestamp, Elapsed_Seconds, Focus_Coefficient`) to `recordings/<UTC timestamp>/`.
 - `test.py`: offline version of the same pipeline over a CSV.
@@ -90,10 +90,13 @@ Muse ──Bluetooth──> muselsl stream ──LSL──> bridge.py ──WebS
 - Sends one JSON message per score, about once a second. Suggested shape:
 
   ```json
-  {"t": 12.0, "raw": 2.41, "smoothed": 2.18, "signal": "ok"}
+  {"t": 12.0, "raw": 2.41, "smoothed": 2.18, "signal": "ok",
+   "bands": {"alpha": 0.10, "beta": 0.82, "theta": 0.08}}
   ```
 
   `t` is seconds since the session started. When the score is `NaN` or the stream stalls, send `raw` and `smoothed` as `null` with `"signal": "lost"`. JSON can't carry `NaN`, so never send it. If you change this format, update this section and the frontend together.
+
+  `bands` holds each band's share (0–1, adding up to 1) of alpha + beta + theta power for the same window, from `focus.band_shares()`: the FFT of the averaged frontal channels, squared magnitude per bin, summed per band, then normalized. It feeds the brainwave graph and is separate from the Welch-based focus score. It is `null` whenever the signal is lost.
 - Should optionally support `--record` the same way `live_focus.py` does, reusing `recording.py`.
 
 ### `frontend/` (React + Vite)

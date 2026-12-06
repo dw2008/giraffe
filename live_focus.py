@@ -28,8 +28,10 @@ STALL_SECONDS = 3
 
 
 class FocusWindows:
-    def __init__(self, fs):
+    def __init__(self, fs, measure=focus_coefficient):
+        """measure(window, fs) runs on each filtered window (default: the focus coefficient)."""
         self.fs = fs
+        self.measure = measure
         self.window_samples = round(WINDOW_SECONDS * fs)
         self.step_samples = round(STEP_SECONDS * fs)
         self.b, self.a = butter_bandpass(1.0, 50.0, fs)
@@ -42,7 +44,7 @@ class FocusWindows:
         self.last_timestamp = None
 
     def push(self, samples, timestamps):
-        """Yield window-end times and coefficients, with NaN marking a gap."""
+        """Yield window-end times and measure() results, with NaN marking a gap."""
         valid = np.isfinite(samples).all(axis=1)
         times = np.asarray(timestamps)
         previous = self.last_timestamp if self.last_timestamp is not None else times[0]
@@ -69,7 +71,7 @@ class FocusWindows:
             offset = 0
             while offset + self.window_samples <= len(buffered):
                 stop = offset + self.window_samples
-                yield buffered_times[stop - 1], focus_coefficient(
+                yield buffered_times[stop - 1], self.measure(
                     buffered[offset:stop], self.fs
                 )
                 offset += self.step_samples

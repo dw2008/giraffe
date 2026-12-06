@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import BandGraph, { BandLegend } from './components/BandGraph.jsx'
 import FocusGraph from './components/FocusGraph.jsx'
 import MockBadge from './components/MockBadge.jsx'
 import Orb from './components/Orb.jsx'
@@ -69,6 +70,14 @@ export default function App() {
       <section className="graph-panel">
         <div className="graph-title">Focus score · last 60 s</div>
         <FocusGraph points={stream.points} focusThreshold={tuning.focusThreshold} />
+      </section>
+
+      <section className="graph-panel">
+        <div className="graph-title graph-title-row">
+          <span>Brainwaves · share of α + β + θ power</span>
+          <BandLegend latest={stream.latest} />
+        </div>
+        <BandGraph points={stream.points} />
       </section>
 
       {tuningOpen && (

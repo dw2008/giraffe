@@ -10,7 +10,7 @@ import { useFocusState } from './useFocusState.js'
 import { useTuning } from './useTuning.js'
 import './App.css'
 
-const SCORE_STATES = new Set(['focused', 'drifting', 'unfocused'])
+const SCORE_STATES = new Set(['focused', 'unfocused'])
 
 function statusDetail(state, connected) {
   if (state === 'waiting') {
@@ -37,7 +37,7 @@ function useTuningPanelToggle() {
 export default function App() {
   const stream = useFocusStream()
   const { tuning, setValue, reset } = useTuning()
-  const { state, variability } = useFocusState(stream, tuning)
+  const { state, isDrifting, variability } = useFocusState(stream, tuning)
   const [tuningOpen, setTuningOpen] = useTuningPanelToggle()
   const { label, color } = STATES[state]
   const smoothed = stream.latest?.smoothed ?? null
@@ -59,6 +59,7 @@ export default function App() {
             {hasScore ? (
               <>
                 Score <span className="score">{smoothed.toFixed(1)}</span>
+                <span className="drift-status" role="status">{isDrifting ? 'Drifting' : ''}</span>
               </>
             ) : (
               statusDetail(state, stream.connected)
@@ -85,7 +86,12 @@ export default function App() {
           tuning={tuning}
           setValue={setValue}
           reset={reset}
-          live={{ smoothed: hasScore ? smoothed : null, variability, state }}
+          live={{
+            smoothed: hasScore ? smoothed : null,
+            variability,
+            state,
+            isDrifting: hasScore && isDrifting,
+          }}
           onClose={() => setTuningOpen(false)}
         />
       )}

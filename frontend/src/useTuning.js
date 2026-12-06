@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { DRIFT_THRESHOLD, FOCUS_THRESHOLD, TUNING_RANGES, TUNING_STORAGE_KEY } from './config.js'
 
+const LEGACY_TUNING_STORAGE_KEY = 'giraffe.tuning.v1'
+const LEGACY_FOCUS_THRESHOLD = 5.8
+
 export const DEFAULT_TUNING = {
   focusThreshold: FOCUS_THRESHOLD,
   driftThreshold: DRIFT_THRESHOLD,
@@ -15,7 +18,14 @@ function clampToRange(key, value) {
 
 function loadSaved() {
   try {
-    const saved = JSON.parse(localStorage.getItem(TUNING_STORAGE_KEY) ?? '{}')
+    const current = localStorage.getItem(TUNING_STORAGE_KEY)
+    const saved = JSON.parse(current ?? localStorage.getItem(LEGACY_TUNING_STORAGE_KEY) ?? '{}')
+
+    // The old dashboard saved its defaults on load, even if no slider was moved.
+    if (current === null && saved.focusThreshold === LEGACY_FOCUS_THRESHOLD) {
+      delete saved.focusThreshold
+    }
+
     const tuning = { ...DEFAULT_TUNING }
     for (const key of Object.keys(DEFAULT_TUNING)) {
       if (typeof saved[key] === 'number' && Number.isFinite(saved[key])) {

@@ -103,15 +103,14 @@ In `muse.csv`, beta is about 80% and alpha and theta about 10% each. Beta covers
 
 ### Focus states and tuning
 
-The orb shows one of three states, decided from the smoothed score:
+The orb's color and label follow the smoothed focus score.
 
-- **Drifting:** the smoothed score swings a lot. Its standard deviation over the last 5 seconds is at or above the drifting threshold.
-- **Focused:** not drifting, and the smoothed score is at or above the focus threshold.
-- **Unfocused:** not drifting, and the smoothed score is below the focus threshold.
+- **Focused** means the smoothed score is at or above the focus threshold.
+- **Unfocused** means the smoothed score is below the focus threshold.
 
-A new state has to hold for 3 seconds before the orb switches, so it doesn't flicker.
+The yellow **Drifting** indicator can appear alongside either focus state. It tracks whether the standard deviation of the smoothed score over the last 5 seconds reaches the drifting threshold. Focus changes and drifting changes each have their own 3-second hold.
 
-Neither threshold is calibrated yet. The defaults in `frontend/src/config.js` (focus 5.8, drifting 1.0) are placeholders based on `muse.csv`. To change them while the dashboard runs, press **T** to open the tuning panel. It has a slider for each threshold, shows the live score and 5-second swing (a white tick on each slider marks where the live value sits), and shows which state the orb is in. Changes take effect immediately and are saved in that browser until you press **Reset to defaults**. Once the team settles on values, put them in `config.js` so every laptop uses them.
+The defaults in `frontend/src/config.js` are 4.0 for focus and 1.0 for drifting. Neither threshold is calibrated yet. To change them while the dashboard runs, press **T** to open the tuning panel. It has a slider for each threshold, shows the live score and 5-second swing (a white tick on each slider marks where the live value sits), and shows which state the orb is in. Changes take effect immediately and are saved in that browser until you press **Reset to defaults**. Once the team settles on values, put them in `config.js` so every laptop uses them.
 
 ## Bridge to the dashboard
 

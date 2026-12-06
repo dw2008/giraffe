@@ -14,7 +14,6 @@ These passed on macOS (Python 3.11, Node 25), so there's no need to repeat them:
 | `bridge.py --mock` | Python WebSocket client | Correct `{t, raw, smoothed, signal}` shape once a second; port-in-use message; clean Ctrl+C |
 | `bridge.py` live path | Fake LSL stream replaying `muse.csv` | Scores match `FocusWindows` exactly; smoothing restarts after gaps; `t` never decreases; stall sends `"lost"` once a second after 3 s; disconnect exits clearly; `--record` writes every row |
 | Dashboard ↔ bridge | Dashboard's WebSocket code run in Node against `bridge.py --mock` | Retries while the bridge is down, connects on start, reconnects within about 1 s after a restart |
-| Drifting state | 30-minute Node simulations of each mock mode through the real state logic | Steady focused/unfocused data reads as drifting about 1% of the time. Swinging data (`D`) reads as drifting about 70% of the time, and the orb still switches about 3 times a minute (see Test G) |
 | Tuning panel | Lint and production build only | Not yet tried in a browser |
 | Brainwave bands | `test.py` before and after the `focus.py`/`live_focus.py` change; live-path replay of `muse.csv`; mock bridge and dashboard mock statistics | `test.py` output identical. Bands match `band_shares()` exactly, add up to 100%, and are `null` on lost messages. Mock shares match `muse.csv` (beta ~84%, alpha and theta ~8%). The graph itself has only been linted and built |
 
@@ -116,14 +115,14 @@ Steps A1–A3, C3–C5 and D1–D3 were only ever run on macOS. Repeat them on a
 
 ## Test F: Threshold tuning
 
-Both thresholds are placeholders: focus 5.8 and drifting 1.0 (`FOCUS_THRESHOLD` and `DRIFT_THRESHOLD` in `frontend/src/config.js`). Tune them live with the tuning panel, and record a session to back up the numbers.
+The default thresholds are 4.0 for focus and 1.0 for drifting (`FOCUS_THRESHOLD` and `DRIFT_THRESHOLD` in `frontend/src/config.js`). Tune them live with the tuning panel, and record a session to back up the numbers.
 
 | Step | Do | Expect | If it fails |
 | --- | --- | --- | --- |
 | F1 | On the dashboard, press **T** | The tuning panel opens bottom right, with sliders for the focus and drifting thresholds, the live score and 5 s swing, and the orb state | Nothing happens: click the page first so it has keyboard focus |
 | F2 | Drag the focus threshold slider | The dashed line on the graph moves with it, and the graph line's green/orange split follows | |
 | F3 | Reload the page and press T again | Your slider values are still there | |
-| F4 | Press **Reset to defaults** | Values go back to 5.8 and 1.00, and the button greys out | |
+| F4 | Press **Reset to defaults** | Values go back to 4.0 and 1.00, and the button greys out | |
 
 Then collect real data:
 
@@ -139,17 +138,17 @@ Then collect real data:
 
 If typing and resting scores overlap a lot, or the swing during steady typing is as high as during scattered attention, report that to the team before tuning further. The orb can only be as good as the score.
 
-## Test G: Drifting state
+## Test G: Drifting indicator
 
 Run this after Test F, with tuned thresholds.
 
 | Step | Do | Expect | If it fails |
 | --- | --- | --- | --- |
-| G1 | Type steadily in Monkeytype for 1 minute | The orb stays Focused (green). Drifting (yellow) appears rarely, or not at all | Drifting often: raise the drifting threshold in the panel |
-| G2 | Rest steadily for 1 minute | The orb stays Unfocused (orange), and rarely drifts | |
-| G3 | Alternate every few seconds for 1 minute: type a few words, look away, type again | The orb shows Drifting (yellow, medium pulse) most of the time | Never drifting: lower the drifting threshold, and check that the swing in the panel actually rises |
-| G4 | Watch the switches during G3 | The orb doesn't switch more often than every few seconds. With the 5 s window, some switching between drifting and focused/unfocused is expected; in simulation it was about 3 switches a minute | If it's distracting in the demo, report it: options are a longer window or making drifting hold longer before it ends |
-| G5 | Lift the headset off during drifting | "Signal lost" within about 3 s, same as Test C | |
+| G1 | Type steadily in Monkeytype for 1 minute | The orb stays Focused (green). The yellow Drifting indicator appears rarely, or not at all | If Drifting appears often, raise the drifting threshold in the panel |
+| G2 | Rest steadily for 1 minute | The orb stays Unfocused (orange), and the Drifting indicator appears rarely | |
+| G3 | Alternate every few seconds for 1 minute: type a few words, look away, type again | The yellow Drifting indicator appears alongside the current focus label when the swing stays high | If Drifting never appears, lower the drifting threshold and check that the swing in the panel rises |
+| G4 | With Drifting visible, move the focus threshold across the smoothed score and hold it there | The orb changes between green and orange after its own 3-second hold. Drifting remains visible while the swing stays high | |
+| G5 | Lift the headset off during drifting | "Signal lost" within about 3 s, and the Drifting indicator clears. See Test C | |
 
 ## Test H: Brainwave graph
 
@@ -168,7 +167,7 @@ Run the demo exactly as planned: projector, Monkeytype in the left half, dashboa
 
 | Step | Do | Expect |
 | --- | --- | --- |
-| I1 | 3–5 minutes of Monkeytype, with a deliberate break in the middle (look away, chat) | The orb goes Focused while typing and Unfocused (or Drifting) during the break, within a few seconds |
+| I1 | 3–5 minutes of Monkeytype, with a deliberate break in the middle (look away, chat) | The orb goes Focused while typing and Unfocused during the break, within a few seconds. Drifting can appear alongside either state |
 | I2 | Watch the bridge window the whole time | No errors, and the bridge stays up |
 | I3 | Afterwards | The laptop didn't sleep and the dashboard didn't freeze. Note anything the audience would notice |
 | I4 | Record the run with `--record` | Keep it as backup data for the fallback slides |

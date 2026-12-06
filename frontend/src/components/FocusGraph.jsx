@@ -4,7 +4,6 @@
 // space it's given without stretching the text.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  FOCUS_THRESHOLD,
   GRAPH_WINDOW_SECONDS,
   GRAPH_UPDATE_SECONDS,
   GRAPH_Y_MAX,
@@ -76,7 +75,7 @@ function useElementSize(ref) {
   return size
 }
 
-export default function FocusGraph({ points }) {
+export default function FocusGraph({ points, focusThreshold }) {
   const wrapRef = useRef(null)
   const scrollRef = useRef(null)
   const size = useElementSize(wrapRef)
@@ -108,7 +107,7 @@ export default function FocusGraph({ points }) {
 
   const { width: W, height: H } = size
   const { plotW, plotH, y } = scales
-  const thresholdY = y(FOCUS_THRESHOLD)
+  const thresholdY = y(focusThreshold)
   const stopOffset = (thresholdY - PAD.top) / plotH
 
   return (

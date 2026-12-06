@@ -1,10 +1,15 @@
+import { useEffect, useState } from 'react'
 import FocusGraph from './components/FocusGraph.jsx'
 import MockBadge from './components/MockBadge.jsx'
 import Orb from './components/Orb.jsx'
+import TuningPanel from './components/TuningPanel.jsx'
 import { BRIDGE_URL, STATES } from './config.js'
 import { useFocusStream } from './data/useFocusStream.js'
 import { useFocusState } from './useFocusState.js'
+import { useTuning } from './useTuning.js'
 import './App.css'
+
+const SCORE_STATES = new Set(['focused', 'drifting', 'unfocused'])
 
 function statusDetail(state, connected) {
   if (state === 'waiting') {
@@ -14,11 +19,28 @@ function statusDetail(state, connected) {
   return 'Live EEG focus score'
 }
 
+// T toggles the tuning panel (live and mock), Escape closes it.
+function useTuningPanelToggle() {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === 't' || event.key === 'T') setOpen((was) => !was)
+      else if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+  return [open, setOpen]
+}
+
 export default function App() {
   const stream = useFocusStream()
-  const state = useFocusState(stream)
+  const { tuning, setValue, reset } = useTuning()
+  const { state, variability } = useFocusState(stream, tuning)
+  const [tuningOpen, setTuningOpen] = useTuningPanelToggle()
   const { label, color } = STATES[state]
-  const hasScore = (state === 'focused' || state === 'unfocused') && stream.latest?.smoothed != null
+  const smoothed = stream.latest?.smoothed ?? null
+  const hasScore = SCORE_STATES.has(state) && smoothed !== null
 
   return (
     <main className={`app state-${state}`} style={{ '--state-color': color }}>
@@ -34,7 +56,7 @@ export default function App() {
           <div className="state-detail">
             {hasScore ? (
               <>
-                Score <span className="score">{stream.latest.smoothed.toFixed(1)}</span>
+                Score <span className="score">{smoothed.toFixed(1)}</span>
               </>
             ) : (
               statusDetail(state, stream.connected)
@@ -45,8 +67,18 @@ export default function App() {
 
       <section className="graph-panel">
         <div className="graph-title">Focus score · last 60 s</div>
-        <FocusGraph points={stream.points} />
+        <FocusGraph points={stream.points} focusThreshold={tuning.focusThreshold} />
       </section>
+
+      {tuningOpen && (
+        <TuningPanel
+          tuning={tuning}
+          setValue={setValue}
+          reset={reset}
+          live={{ smoothed: hasScore ? smoothed : null, variability, state }}
+          onClose={() => setTuningOpen(false)}
+        />
+      )}
     </main>
   )
 }

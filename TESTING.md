@@ -14,8 +14,10 @@ These passed on macOS (Python 3.11, Node 25), so there's no need to repeat them:
 | `bridge.py --mock` | Python WebSocket client | Correct `{t, raw, smoothed, signal}` shape once a second; port-in-use message; clean Ctrl+C |
 | `bridge.py` live path | Fake LSL stream replaying `muse.csv` | Scores match `FocusWindows` exactly; smoothing restarts after gaps; `t` never decreases; stall sends `"lost"` once a second after 3 s; disconnect exits clearly; `--record` writes every row |
 | Dashboard ↔ bridge | Dashboard's WebSocket code run in Node against `bridge.py --mock` | Retries while the bridge is down, connects on start, reconnects within about 1 s after a restart |
+| Drifting state | 30-minute Node simulations of each mock mode through the real state logic | Steady focused/unfocused data reads as drifting about 1% of the time. Swinging data (`D`) reads as drifting about 70% of the time, and the orb still switches about 3 times a minute (see Test G) |
+| Tuning panel | Lint and production build only | Not yet tried in a browser |
 
-Not verified anywhere yet: real EEG, Windows, the dashboard's look in a real browser on the projector, and the focus threshold.
+Not verified anywhere yet: real EEG, Windows, the dashboard's look in a real browser on the projector, the tuning panel in a browser, and both thresholds.
 
 ---
 
@@ -110,31 +112,54 @@ Steps A1–A3, C3–C5 and D1–D3 were only ever run on macOS. Repeat them on a
 | E1 | Start a second bridge while one is running | `Port 8765 is in use. Is another bridge already running?` |
 | E2 | Press Ctrl+C in the bridge window | It prints `Stopping the bridge.` and exits within about 1 s |
 
-## Test F: Focus threshold tuning
+## Test F: Threshold tuning
 
-The threshold (`FOCUS_THRESHOLD = 5.8` in `frontend/src/config.js`) is a placeholder. Collect real data to replace it.
+Both thresholds are placeholders: focus 5.8 and drifting 1.0 (`FOCUS_THRESHOLD` and `DRIFT_THRESHOLD` in `frontend/src/config.js`). Tune them live with the tuning panel, and record a session to back up the numbers.
 
-1. Start the bridge with `--record`.
-2. Note the clock time, then do **1 minute of rest**: eyes open, looking at a blank wall, not typing.
-3. Note the time, then do **2 minutes of Monkeytype**, trying hard.
-4. Note the time, then do **1 minute of rest** again.
-5. Stop with Ctrl+C. In the recording's `focus.csv`, use `Elapsed_Seconds` and your notes to find each stretch.
-6. Compare the scores while typing and while resting. Pick a threshold between them, and record the numbers in the results log.
-7. Repeat with a second person if possible: scores vary between people.
-8. Update `FOCUS_THRESHOLD` on the frontend branch and rerun Test B3 to check that the orb follows.
+| Step | Do | Expect | If it fails |
+| --- | --- | --- | --- |
+| F1 | On the dashboard, press **T** | The tuning panel opens bottom right, with sliders for the focus and drifting thresholds, the live score and 5 s swing, and the orb state | Nothing happens: click the page first so it has keyboard focus |
+| F2 | Drag the focus threshold slider | The dashed line on the graph moves with it, and the graph line's green/orange split follows | |
+| F3 | Reload the page and press T again | Your slider values are still there | |
+| F4 | Press **Reset to defaults** | Values go back to 5.8 and 1.00, and the button greys out | |
 
-If typing and resting scores overlap a lot, report that to the team before tuning further. The orb can only be as good as the score.
+Then collect real data:
 
-## Test G: Full demo rehearsal
+1. Restart the bridge with `--record`, and keep the tuning panel open.
+2. Note the clock time, then do **1 minute of rest**: eyes open, looking at a blank wall, not typing. Watch the live score and swing in the panel, and write down their typical range.
+3. Note the time, then do **2 minutes of Monkeytype**, trying hard. Write down the typical range again.
+4. Note the time, then do **1 minute of deliberately scattered attention**: type a few words, look away, chat, check your phone, go back to typing. Write down the swing values.
+5. Note the time, then do **1 minute of rest** again.
+6. Stop with Ctrl+C. In the recording's `focus.csv`, use `Elapsed_Seconds` and your notes to find each stretch, and check what you wrote down.
+7. **Focus threshold:** set it between the typing and resting scores. **Drifting threshold:** set it between the swing values while steadily typing or resting and those during the scattered minute. Use the sliders and watch whether the orb follows. Put the numbers in the results log.
+8. Repeat with a second person if possible: scores vary between people.
+9. Once the team agrees on values, put them in `FOCUS_THRESHOLD` and `DRIFT_THRESHOLD` in `config.js`, and press **Reset to defaults** on every demo laptop so the new defaults apply.
 
-Run the demo exactly as planned: projector, Monkeytype in the left half, dashboard in the right half, someone wearing the Muse.
+If typing and resting scores overlap a lot, or the swing during steady typing is as high as during scattered attention, report that to the team before tuning further. The orb can only be as good as the score.
+
+## Test G: Drifting state
+
+Run this after Test F, with tuned thresholds.
+
+| Step | Do | Expect | If it fails |
+| --- | --- | --- | --- |
+| G1 | Type steadily in Monkeytype for 1 minute | The orb stays Focused (green). Drifting (yellow) appears rarely, or not at all | Drifting often: raise the drifting threshold in the panel |
+| G2 | Rest steadily for 1 minute | The orb stays Unfocused (orange), and rarely drifts | |
+| G3 | Alternate every few seconds for 1 minute: type a few words, look away, type again | The orb shows Drifting (yellow, medium pulse) most of the time | Never drifting: lower the drifting threshold, and check that the swing in the panel actually rises |
+| G4 | Watch the switches during G3 | The orb doesn't switch more often than every few seconds. With the 5 s window, some switching between drifting and focused/unfocused is expected; in simulation it was about 3 switches a minute | If it's distracting in the demo, report it: options are a longer window or making drifting hold longer before it ends |
+| G5 | Lift the headset off during drifting | "Signal lost" within about 3 s, same as Test C | |
+
+## Test H: Full demo rehearsal
+
+Run the demo exactly as planned: projector, Monkeytype in the left half, dashboard in the right half, someone wearing the Muse. Close the tuning panel first (T).
 
 | Step | Do | Expect |
 | --- | --- | --- |
-| G1 | 3–5 minutes of Monkeytype, with a deliberate break in the middle (look away, chat) | The orb goes Focused while typing and Unfocused during the break, within a few seconds |
-| G2 | Watch the bridge window the whole time | No errors, and the bridge stays up |
-| G3 | Afterwards | The laptop didn't sleep and the dashboard didn't freeze. Note anything the audience would notice |
-| G4 | Record the run with `--record` | Keep it as backup data for the fallback slides |
+| H1 | 3–5 minutes of Monkeytype, with a deliberate break in the middle (look away, chat) | The orb goes Focused while typing and Unfocused (or Drifting) during the break, within a few seconds |
+| H2 | Watch the bridge window the whole time | No errors, and the bridge stays up |
+| H3 | Afterwards | The laptop didn't sleep and the dashboard didn't freeze. Note anything the audience would notice |
+| H4 | Record the run with `--record` | Keep it as backup data for the fallback slides |
+| H5 | Check the screen | No tuning panel and no MOCK badge are visible |
 
 ---
 

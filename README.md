@@ -76,15 +76,16 @@ npm run dev:mock
 
 Open the URL Vite prints (usually http://localhost:5173). You can also add `?mock` to the URL of a normal `npm run dev` session. A yellow **MOCK** badge is always shown, so mock data can't be mistaken for a live demo.
 
-Mock data uses the same message format as the bridge and moves between focused and unfocused stretches every 20 to 30 seconds. Keyboard controls:
+Mock data uses the same message format as the bridge and moves between focused, unfocused and drifting stretches every 20 to 30 seconds. Keyboard controls:
 
 | Key | Effect |
 | --- | --- |
 | `F` | Force focused-level scores |
 | `U` | Force unfocused-level scores |
-| `D` | Drifting: noisy, high-variance scores |
+| `D` | Drifting: scores swing between high and low every few seconds |
 | `L` | Signal lost |
 | `Space` | Back to automatic |
+| `T` | Open or close the tuning panel (also works in live mode) |
 
 ### Live mode
 
@@ -94,7 +95,17 @@ npm run dev
 
 This connects to the bridge at `ws://localhost:8765` and reconnects on its own if the bridge restarts. Until scores arrive, the dashboard shows **Waiting for headset**. It shows **Signal lost** when the bridge reports a gap or sends nothing for 3 seconds.
 
-The focus threshold, colors and timings are in `frontend/src/config.js`. The threshold (5.8) is a placeholder taken from the median score of `muse.csv`, and it still needs tuning with real sessions.
+### Focus states and tuning
+
+The orb shows one of three states, decided from the smoothed score:
+
+- **Drifting:** the smoothed score swings a lot. Its standard deviation over the last 5 seconds is at or above the drifting threshold.
+- **Focused:** not drifting, and the smoothed score is at or above the focus threshold.
+- **Unfocused:** not drifting, and the smoothed score is below the focus threshold.
+
+A new state has to hold for 3 seconds before the orb switches, so it doesn't flicker.
+
+Neither threshold is calibrated yet. The defaults in `frontend/src/config.js` (focus 5.8, drifting 1.0) are placeholders based on `muse.csv`. To change them while the dashboard runs, press **T** to open the tuning panel. It has a slider for each threshold, shows the live score and 5-second swing (a white tick on each slider marks where the live value sits), and shows which state the orb is in. Changes take effect immediately and are saved in that browser until you press **Reset to defaults**. Once the team settles on values, put them in `config.js` so every laptop uses them.
 
 ## Bridge to the dashboard
 

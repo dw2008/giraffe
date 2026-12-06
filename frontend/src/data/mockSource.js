@@ -2,6 +2,7 @@
 // bridge's shape: {t, raw, smoothed, signal}.
 import {
   MOCK_DRIFT_NOISE,
+  MOCK_DRIFT_FLIP_SECONDS,
   MOCK_DRIFT_RANGE,
   MOCK_FOCUSED_LEVEL,
   MOCK_INTERVAL_MS,
@@ -35,23 +36,38 @@ export function createMockSource({ onMessage }) {
   let mode = 'auto'
   let t = 0
   let level = (MOCK_FOCUSED_LEVEL + MOCK_UNFOCUSED_LEVEL) / 2
-  let autoPhase = Math.random() < 0.5 ? 'focused' : 'unfocused'
+  const AUTO_PHASES = ['focused', 'unfocused', 'drifting']
+  let autoPhase = AUTO_PHASES[Math.floor(Math.random() * 2)]
   let phaseEndsAt = randomBetween(MOCK_PHASE_MIN_SECONDS, MOCK_PHASE_MAX_SECONDS)
   let driftTarget = level
+  let driftHigh = false
+  let nextDriftFlip = 0
   let recentRaw = []
 
-  function targetLevel() {
-    if (mode === 'focused') return MOCK_FOCUSED_LEVEL
-    if (mode === 'unfocused') return MOCK_UNFOCUSED_LEVEL
-    if (mode === 'drifting') {
-      if (Math.random() < 0.35) driftTarget = randomBetween(...MOCK_DRIFT_RANGE)
-      return driftTarget
-    }
+  // What the score should currently behave like: the forced mode, or in auto
+  // mode the current phase (moves to a different phase every 20-30 s).
+  function behavior() {
+    if (mode !== 'auto') return mode
     if (t >= phaseEndsAt) {
-      autoPhase = autoPhase === 'focused' ? 'unfocused' : 'focused'
+      const others = AUTO_PHASES.filter((phase) => phase !== autoPhase)
+      autoPhase = others[Math.floor(Math.random() * others.length)]
       phaseEndsAt = t + randomBetween(MOCK_PHASE_MIN_SECONDS, MOCK_PHASE_MAX_SECONDS)
     }
-    return autoPhase === 'focused' ? MOCK_FOCUSED_LEVEL : MOCK_UNFOCUSED_LEVEL
+    return autoPhase
+  }
+
+  function targetLevel(current) {
+    if (current === 'focused') return MOCK_FOCUSED_LEVEL
+    if (current === 'unfocused') return MOCK_UNFOCUSED_LEVEL
+    // Drifting: swing between a high and a low level every few seconds.
+    if (t >= nextDriftFlip) {
+      driftHigh = !driftHigh
+      const [low, high] = MOCK_DRIFT_RANGE
+      const mid = (low + high) / 2
+      driftTarget = driftHigh ? randomBetween(mid + 1.5, high) : randomBetween(low, mid - 1.5)
+      nextDriftFlip = t + randomBetween(...MOCK_DRIFT_FLIP_SECONDS)
+    }
+    return driftTarget
   }
 
   function tick() {
@@ -63,10 +79,12 @@ export function createMockSource({ onMessage }) {
       return
     }
 
+    const current = behavior()
     // Auto wanders slowly; forced modes (keyboard) respond within a few seconds.
-    const follow = { auto: 0.15, focused: 0.4, unfocused: 0.4, drifting: 0.45 }[mode]
-    level += (targetLevel() - level) * follow + gaussian() * 0.3
-    const noise = mode === 'drifting' ? MOCK_DRIFT_NOISE : MOCK_RAW_NOISE
+    // Drifting always moves fast: that's what makes it drifting.
+    const follow = current === 'drifting' ? 0.45 : mode === 'auto' ? 0.15 : 0.4
+    level += (targetLevel(current) - level) * follow + gaussian() * 0.3
+    const noise = current === 'drifting' ? MOCK_DRIFT_NOISE : MOCK_RAW_NOISE
     const raw = clamp(level + gaussian() * noise, MOCK_RAW_MIN, MOCK_RAW_MAX)
 
     recentRaw = [...recentRaw, raw].slice(-MOCK_SMOOTHING_POINTS)

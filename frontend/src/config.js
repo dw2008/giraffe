@@ -17,16 +17,15 @@ export const STALE_AFTER_MS = 3000
 // to open the tuning panel and change them live; the panel's values are saved in
 // that browser and override these until "Reset to defaults".
 //
-// PLACEHOLDER: not decided by the team yet. Set near the median smoothed score of
-// muse.csv so the mock spends time on both sides. Tune with real recordings.
-export const FOCUS_THRESHOLD = 5.8
+// Tune with real recordings.
+export const FOCUS_THRESHOLD = 4
 // PLACEHOLDER: drifting = the smoothed score's standard deviation over the last
 // DRIFT_WINDOW_SECONDS is at least this. In muse.csv that spread has median 0.66
 // and 90th percentile 1.2, so 1.0 marks roughly the most variable fifth.
 export const DRIFT_THRESHOLD = 1.0
 export const DRIFT_WINDOW_SECONDS = 5 // from the newest score back into the past
 export const DRIFT_MIN_POINTS = 3 // fewer valid scores than this (e.g. after a gap): can't call drifting
-// A new state must hold this long before the orb switches (prevents flicker).
+// Focus and drifting changes each hold this long to prevent flicker.
 export const STATE_HOLD_SECONDS = 3
 
 // Slider ranges for the tuning panel (press T).
@@ -34,11 +33,10 @@ export const TUNING_RANGES = {
   focusThreshold: { min: 0, max: 12, step: 0.1 },
   driftThreshold: { min: 0, max: 4, step: 0.05 },
 }
-export const TUNING_STORAGE_KEY = 'giraffe.tuning.v1'
+export const TUNING_STORAGE_KEY = 'giraffe.tuning.v2'
 
 export const STATES = {
   focused: { label: 'Focused', color: '#2ee6a6', pulseSeconds: 3.6 },
-  drifting: { label: 'Drifting', color: '#f2d544', pulseSeconds: 2.4 },
   unfocused: { label: 'Unfocused', color: '#ff8a3d', pulseSeconds: 1.6 },
   lost: { label: 'Signal lost', color: '#6b7280', pulseSeconds: 5.0 },
   waiting: { label: 'Waiting for headset', color: '#64748b', pulseSeconds: 5.0 },

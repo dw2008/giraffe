@@ -53,6 +53,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.drift-status {
+  color: #f2d544;
+  font-weight: 600;
+}
+
+.drift-status:not(:empty) {
+  margin-inline-start: 0.65em;
+}
+
 .graph-panel {
   flex: 1;
   display: flex;

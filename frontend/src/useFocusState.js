@@ -1,5 +1,4 @@
-// Turns the score stream into what the orb shows: focused, drifting, unfocused,
-// lost or waiting. Thresholds come in as arguments so they can be tuned live.
+// Tracks the orb's focus state and the separate drifting indicator.
 import { useEffect, useMemo, useState } from 'react'
 import { DRIFT_MIN_POINTS, DRIFT_WINDOW_SECONDS, STATE_HOLD_SECONDS } from './config.js'
 
@@ -17,39 +16,52 @@ export function scoreVariability(points) {
   return Math.sqrt(variance)
 }
 
-export function scoreState(smoothed, variability, { focusThreshold, driftThreshold }) {
-  if (variability !== null && variability >= driftThreshold) return 'drifting'
-  return smoothed >= focusThreshold ? 'focused' : 'unfocused'
+const NO_DRIFT = { shown: false, candidate: null }
+const WAITING = { focus: { shown: 'waiting', candidate: null }, drift: NO_DRIFT }
+const LOST = { focus: { shown: 'lost', candidate: null }, drift: NO_DRIFT }
+
+function holdState(previous, next, time) {
+  if (next === previous.shown) {
+    return previous.candidate === null ? previous : { shown: next, candidate: null }
+  }
+  if (next !== previous.candidate) return { shown: previous.shown, candidate: next, since: time }
+  if (time - previous.since >= STATE_HOLD_SECONDS) return { shown: next, candidate: null }
+  return previous
 }
 
-const SCORE_STATES = new Set(['focused', 'drifting', 'unfocused'])
+export function updateFocusState(previous, { latest, connected, stale, everHadSignal }, thresholds, variability) {
+  if (!connected || !latest || !everHadSignal) return WAITING
+  if (stale || latest.signal !== 'ok') return LOST
+
+  const nextFocus = latest.smoothed >= thresholds.focusThreshold ? 'focused' : 'unfocused'
+  const nextDrift = variability !== null && variability >= thresholds.driftThreshold
+  // The first usable reading establishes both indicators immediately.
+  if (previous.focus.shown === 'waiting' || previous.focus.shown === 'lost') {
+    return {
+      focus: { shown: nextFocus, candidate: null },
+      drift: { shown: nextDrift, candidate: null },
+    }
+  }
+
+  const focus = holdState(previous.focus, nextFocus, latest.t)
+  const drift = holdState(previous.drift, nextDrift, latest.t)
+
+  return focus === previous.focus && drift === previous.drift ? previous : { focus, drift }
+}
 
 export function useFocusState({ points, latest, connected, stale, everHadSignal }, thresholds) {
-  const [tracker, setTracker] = useState({ shown: 'waiting', candidate: null, since: 0 })
+  const [tracker, setTracker] = useState(WAITING)
   const variability = useMemo(() => scoreVariability(points), [points])
   const { focusThreshold, driftThreshold } = thresholds
 
   useEffect(() => {
-    setTracker((prev) => {
-      if (!connected || !latest || !everHadSignal) {
-        return { shown: 'waiting', candidate: null, since: 0 }
-      }
-      // Losing the signal shows right away: never pass it off as a low score.
-      if (stale || latest.signal !== 'ok') {
-        return { shown: 'lost', candidate: null, since: 0 }
-      }
-
-      const next = scoreState(latest.smoothed, variability, { focusThreshold, driftThreshold })
-      // Coming back from lost/waiting there's nothing to flicker against.
-      if (!SCORE_STATES.has(prev.shown)) return { shown: next, candidate: null, since: 0 }
-      if (next === prev.shown) return { ...prev, candidate: null }
-      if (next !== prev.candidate) return { ...prev, candidate: next, since: latest.t }
-      if (latest.t - prev.since >= STATE_HOLD_SECONDS) {
-        return { shown: next, candidate: null, since: 0 }
-      }
-      return prev
-    })
+    setTracker((previous) => updateFocusState(
+      previous,
+      { latest, connected, stale, everHadSignal },
+      { focusThreshold, driftThreshold },
+      variability,
+    ))
   }, [latest, connected, stale, everHadSignal, variability, focusThreshold, driftThreshold])
 
-  return { state: tracker.shown, variability }
+  return { state: tracker.focus.shown, isDrifting: tracker.drift.shown, variability }
 }

@@ -16,7 +16,7 @@ const ROWS = [
   {
     key: 'driftThreshold',
     label: 'Drifting threshold',
-    help: `Swing (std dev of the smoothed score over the last ${DRIFT_WINDOW_SECONDS} s) at or above this is drifting.`,
+    help: `Shows Drifting alongside the focus state when the ${DRIFT_WINDOW_SECONDS} s swing reaches this threshold.`,
     liveLabel: `Live ${DRIFT_WINDOW_SECONDS} s swing`,
     liveKey: 'variability',
     digits: 2,
@@ -75,6 +75,7 @@ export default function TuningPanel({ tuning, setValue, reset, live, onClose }) 
 
       <div className="tuning-state">
         Orb state: <strong style={{ color: STATES[live.state].color }}>{STATES[live.state].label}</strong>
+        {live.isDrifting && <span className="drift-status">Drifting</span>}
         <span className="tuning-help"> (changes after holding {STATE_HOLD_SECONDS} s)</span>
       </div>
 

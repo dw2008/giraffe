@@ -63,8 +63,10 @@ export const BAND_GRAPH_Y_MAX = 100 // percent
 // ---- Mock data ---------------------------------------------------------------
 export const MOCK_INTERVAL_MS = 1000
 export const MOCK_SMOOTHING_POINTS = 5 // same 5-point moving average as live_focus.py
-export const MOCK_FOCUSED_LEVEL = 7.5
-export const MOCK_UNFOCUSED_LEVEL = 3.5
+// Mock levels sit either side of the default focus threshold so F and U clearly
+// show each state (6.5 and 2.0 with the 4.0 threshold, inside the muse.csv range).
+export const MOCK_FOCUSED_LEVEL = FOCUS_THRESHOLD + 2.5
+export const MOCK_UNFOCUSED_LEVEL = FOCUS_THRESHOLD - 2
 export const MOCK_PHASE_MIN_SECONDS = 20
 export const MOCK_PHASE_MAX_SECONDS = 30
 export const MOCK_RAW_NOISE = 2.2 // std dev of per-second noise around the level

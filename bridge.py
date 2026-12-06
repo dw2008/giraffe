@@ -22,8 +22,9 @@ POLL_SECONDS = 0.1
 PORT_IN_USE_ERRNOS = {errno.EADDRINUSE, 10048}  # 10048 is WSAEADDRINUSE on Windows
 
 # --mock: fake scores in the same range as muse.csv (see frontend/src/config.js).
-MOCK_FOCUSED_LEVEL = 7.5
-MOCK_UNFOCUSED_LEVEL = 3.5
+# Either side of the dashboard's default focus threshold (4.0), like its own mock.
+MOCK_FOCUSED_LEVEL = 6.5
+MOCK_UNFOCUSED_LEVEL = 2.0
 MOCK_PHASE_SECONDS = (20, 30)
 MOCK_RAW_NOISE = 2.2
 MOCK_RAW_RANGE = (0.3, 16)

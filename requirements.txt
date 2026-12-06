@@ -6,3 +6,4 @@ numpy
 pandas
 pylsl>=1.16,<2
 scipy>=1.6
+websockets>=13,<16

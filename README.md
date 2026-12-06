@@ -95,3 +95,41 @@ npm run dev
 This connects to the bridge at `ws://localhost:8765` and reconnects on its own if the bridge restarts. Until scores arrive, the dashboard shows **Waiting for headset**. It shows **Signal lost** when the bridge reports a gap or sends nothing for 3 seconds.
 
 The focus threshold, colors and timings are in `frontend/src/config.js`. The threshold (5.8) is a placeholder taken from the median score of `muse.csv`, and it still needs tuning with real sessions.
+
+## Bridge to the dashboard
+
+`bridge.py` serves the live focus scores to the dashboard over a WebSocket at `ws://localhost:8765`, one message per second. It uses the same signal processing as `live_focus.py`.
+
+With MuseLSL streaming in the first window, start the bridge in a second window.
+
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\python.exe bridge.py
+```
+
+```bash
+# macOS (Terminal)
+.venv/bin/python bridge.py
+```
+
+Add `--record` to save the session to `recordings/` the same way `live_focus.py` does. Press Ctrl+C to stop. The dashboard reconnects on its own when you restart the bridge.
+
+To test the dashboard connection without a headset, send fake scores instead:
+
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\python.exe bridge.py --mock
+```
+
+```bash
+# macOS (Terminal)
+.venv/bin/python bridge.py --mock
+```
+
+Each message looks like `{"t": 12.0, "raw": 2.41, "smoothed": 2.18, "signal": "ok"}`, where `t` is seconds since the session started. When the EEG has a gap or stalls, `raw` and `smoothed` are `null` and `signal` is `"lost"`. In mock mode the signal drops out for 4 seconds every 90 seconds, so the dashboard's signal-lost look gets tested too.
+
+If you updated from an older checkout, reinstall the requirements first, because the bridge needs the `websockets` package.
+
+### Testing with the headset
+
+The bridge can only be fully tested with a real Muse. Follow the step-by-step plan in [TESTING.md](TESTING.md), which also lists what was already verified without a headset.

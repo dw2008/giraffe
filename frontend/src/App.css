@@ -3,8 +3,8 @@
   height: 100vh;
   overflow: hidden;
   box-sizing: border-box;
-  display: grid;
-  grid-template-rows: auto auto 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 1.5vh;
   padding: 2vh 4vw;
   background:
@@ -16,17 +16,9 @@
 .app-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 1rem;
-}
-
-.app-header h1 {
-  margin: 0;
-  font-size: clamp(1.4rem, 3vw, 2.2rem);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.85);
 }
 
 .orb-stage {
@@ -62,6 +54,7 @@
 }
 
 .graph-panel {
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;

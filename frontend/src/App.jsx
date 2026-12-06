@@ -44,10 +44,11 @@ export default function App() {
 
   return (
     <main className={`app state-${state}`} style={{ '--state-color': color }}>
-      <header className="app-header">
-        <h1>AI Focus Detector</h1>
-        {stream.isMock && <MockBadge mode={stream.mockMode} />}
-      </header>
+      {stream.isMock && (
+        <header className="app-header">
+          <MockBadge mode={stream.mockMode} />
+        </header>
+      )}
 
       <section className="orb-stage">
         <Orb state={state} />

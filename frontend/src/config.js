@@ -1,0 +1,47 @@
+// All tunable numbers for the dashboard live here.
+//
+// Score ranges come from running the real pipeline over the bundled muse.csv:
+//   raw:      min 0.39, median 5.78, max 16.25 (5th–95th pct 1.06–11.82, very noisy)
+//   smoothed: min 1.94, median 6.01, max 8.99 (5th–95th pct 2.89–8.07)
+// That is one short sample from one person. Retune once the team has real sessions.
+
+// ---- Bridge connection -------------------------------------------------------
+export const BRIDGE_URL = 'ws://localhost:8765'
+export const RECONNECT_MIN_MS = 1000
+export const RECONNECT_MAX_MS = 5000
+// No message for this long counts as "signal lost" even if the socket is open.
+export const STALE_AFTER_MS = 3000
+
+// ---- Focus states ------------------------------------------------------------
+// PLACEHOLDER: not decided by the team yet. Set near the median smoothed score of
+// muse.csv so the mock spends time on both sides. Tune with real recordings.
+export const FOCUS_THRESHOLD = 5.8
+// A new state must hold this long before the orb switches (prevents flicker).
+export const STATE_HOLD_SECONDS = 3
+
+export const STATES = {
+  focused: { label: 'Focused', color: '#2ee6a6', pulseSeconds: 3.6 },
+  unfocused: { label: 'Unfocused', color: '#ff8a3d', pulseSeconds: 1.6 },
+  lost: { label: 'Signal lost', color: '#6b7280', pulseSeconds: 5.0 },
+  waiting: { label: 'Waiting for headset', color: '#64748b', pulseSeconds: 5.0 },
+}
+// Seconds for the orb to blend its color and pulse speed to a new state.
+export const ORB_TRANSITION_SECONDS = 1.5
+
+// ---- Graph -------------------------------------------------------------------
+export const GRAPH_WINDOW_SECONDS = 60
+export const GRAPH_UPDATE_SECONDS = 1 // bridge and mock both send one score per second
+export const GRAPH_Y_MAX = 12 // scores above this are clipped at the top
+
+// ---- Mock data ---------------------------------------------------------------
+export const MOCK_INTERVAL_MS = 1000
+export const MOCK_SMOOTHING_POINTS = 5 // same 5-point moving average as live_focus.py
+export const MOCK_FOCUSED_LEVEL = 7.5
+export const MOCK_UNFOCUSED_LEVEL = 3.5
+export const MOCK_PHASE_MIN_SECONDS = 20
+export const MOCK_PHASE_MAX_SECONDS = 30
+export const MOCK_RAW_NOISE = 2.2 // std dev of per-second noise around the level
+export const MOCK_DRIFT_NOISE = 4.5 // noisier raw scores in drifting mode
+export const MOCK_DRIFT_RANGE = [1.5, 10] // drifting mode jumps its level within this
+export const MOCK_RAW_MIN = 0.3
+export const MOCK_RAW_MAX = 16

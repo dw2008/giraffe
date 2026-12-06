@@ -1,0 +1,24 @@
+.mock-badge {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.mock-tag {
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.4rem;
+  background: #facc15;
+  color: #111;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.mock-mode {
+  font-weight: 700;
+  color: #facc15;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

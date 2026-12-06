@@ -51,3 +51,47 @@ Each session gets its own timestamped folder under `recordings`. The app writes 
 ```
 
 The CSV analysis reads the bundled `muse.csv` and prints the first five window scores and the mean.
+
+## Dashboard (frontend)
+
+The projector dashboard lives in `frontend/` (React + Vite). It needs Node.js and npm. Install once from the `frontend` folder:
+
+```powershell
+# Windows (PowerShell)
+cd frontend
+npm install
+```
+
+```bash
+# macOS (Terminal)
+cd frontend
+npm install
+```
+
+### Mock mode (no headset, no Python)
+
+```
+npm run dev:mock
+```
+
+Open the URL Vite prints (usually http://localhost:5173). You can also add `?mock` to the URL of a normal `npm run dev` session. A yellow **MOCK** badge is always shown, so mock data can't be mistaken for a live demo.
+
+Mock data uses the same message format as the bridge and moves between focused and unfocused stretches every 20 to 30 seconds. Keyboard controls:
+
+| Key | Effect |
+| --- | --- |
+| `F` | Force focused-level scores |
+| `U` | Force unfocused-level scores |
+| `D` | Drifting: noisy, high-variance scores |
+| `L` | Signal lost |
+| `Space` | Back to automatic |
+
+### Live mode
+
+```
+npm run dev
+```
+
+This connects to the bridge at `ws://localhost:8765` and reconnects on its own if the bridge restarts. Until scores arrive, the dashboard shows **Waiting for headset**. It shows **Signal lost** when the bridge reports a gap or sends nothing for 3 seconds.
+
+The focus threshold, colors and timings are in `frontend/src/config.js`. The threshold (5.8) is a placeholder taken from the median score of `muse.csv`, and it still needs tuning with real sessions.

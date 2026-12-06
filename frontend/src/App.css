@@ -1,0 +1,84 @@
+.app {
+  --orb-size: min(26vh, 60vw);
+  height: 100vh;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 1.5vh;
+  padding: 2vh 4vw;
+  background:
+    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--state-color) 14%, transparent), transparent 60%),
+    #07090d;
+  transition: background 1.5s ease;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.orb-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vh;
+}
+
+.state-text {
+  text-align: center;
+}
+
+.state-label {
+  font-size: clamp(1.8rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--state-color);
+  transition: color 1.5s ease;
+}
+
+.state-detail {
+  margin-top: 0.4rem;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.score {
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.graph-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.8rem 1.2rem 0.4rem;
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.graph-title {
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 0.2rem;
+}
+
+.state-lost .graph-panel,
+.state-waiting .graph-panel {
+  opacity: 0.55;
+  transition: opacity 1s ease;
+}

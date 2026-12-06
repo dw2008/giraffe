@@ -1,0 +1,52 @@
+.focus-graph-wrap {
+  flex: 1;
+  min-height: 120px;
+  position: relative;
+}
+
+.focus-graph {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+
+.focus-graph .grid {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.focus-graph .threshold {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+  vector-effect: non-scaling-stroke;
+}
+
+.focus-graph .axis-label {
+  fill: rgba(255, 255, 255, 0.5);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-graph path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.focus-graph .raw-line {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1.5;
+}
+
+.focus-graph .smoothed-glow {
+  stroke-width: 10;
+  opacity: 0.35;
+}
+
+.focus-graph .smoothed-line {
+  stroke-width: 4;
+}

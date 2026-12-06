@@ -1,0 +1,45 @@
+.orb {
+  --orb-rgb: 100, 116, 139;
+  --pulse: 0;
+  position: relative;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  flex-shrink: 0;
+}
+
+.orb > div {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.orb-halo {
+  transform: scale(calc(1.15 + var(--pulse) * 0.35));
+  background: radial-gradient(
+    circle,
+    rgba(var(--orb-rgb), 0.45) 0%,
+    rgba(var(--orb-rgb), 0.12) 45%,
+    rgba(var(--orb-rgb), 0) 70%
+  );
+  opacity: calc(0.55 + var(--pulse) * 0.45);
+  filter: blur(18px);
+}
+
+.orb-ring {
+  transform: scale(calc(1.02 + var(--pulse) * 0.12));
+  border: 2px solid rgba(var(--orb-rgb), calc(0.5 - var(--pulse) * 0.4));
+}
+
+.orb-core {
+  transform: scale(calc(0.94 + var(--pulse) * 0.06));
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(var(--orb-rgb), 1) 28%,
+    rgba(var(--orb-rgb), 0.75) 62%,
+    rgba(var(--orb-rgb), 0.35) 100%
+  );
+  box-shadow:
+    0 0 60px rgba(var(--orb-rgb), 0.6),
+    inset 0 0 40px rgba(0, 0, 0, 0.25);
+}
